@@ -17,14 +17,60 @@ if (isServer) then {
             };
         };
 
-        // Odliczanie automatycznego konca SafeStartu (lub 10s odliczania startu) na serwerze
+        // Odliczanie automatycznego konca SafeStartu + blokada botow AI (3DEN + Zeus) w strefie SafeStart
         [{
             if !(missionNamespace getVariable ["HRU_SafeStart_Active", false]) exitWith {};
             private _endAt = missionNamespace getVariable ["HRU_SafeStart_EndTime", -1];
-            if (_endAt > 0 && {CBA_missionTime >= _endAt}) then {
+            if (_endAt > 0 && {CBA_missionTime >= _endAt}) exitWith {
                 [false, 0, false] call HRU_safestart_fnc_serverSetSafeStart;
             };
-        }, 0.5, []] call CBA_fnc_addPerFrameHandler;
+
+            if (missionNamespace getVariable ["HRU_SafeStart_FreezeAI", true]) then {
+                private _zPos = missionNamespace getVariable ["HRU_SafeStart_ZoneCenter", [0, 0, 0]];
+                private _zRad = missionNamespace getVariable ["HRU_SafeStart_ZoneRadius", 0];
+                {
+                    if (!isPlayer _x && {alive _x}) then {
+                        private _inZone = (_zRad <= 0) || {(_x distance2D _zPos) <= _zRad};
+                        private _isFrz  = _x getVariable ["HRU_SS_Frozen", false];
+                        if (_inZone && {!_isFrz}) then {
+                            _x setVariable ["HRU_SS_Frozen", true, true];
+                            _x setVariable ["HRU_SS_OrigCaptive", captive _x, true];
+                            [_x, {
+                                params ["_u"];
+                                if (isNull _u) exitWith {};
+                                _u allowDamage false;
+                                _u setCaptive true;
+                                _u disableAI "TARGET";
+                                _u disableAI "AUTOTARGET";
+                                _u disableAI "AUTOCOMBAT";
+                                if !(_u getVariable ["HRU_SS_FiredEH", false]) then {
+                                    _u setVariable ["HRU_SS_FiredEH", true];
+                                    _u addEventHandler ["FiredMan", {
+                                        params ["_unit", "_w", "_m", "_mo", "_a", "_mg", "_proj"];
+                                        if ((missionNamespace getVariable ["HRU_SafeStart_Active", false]) && {_unit getVariable ["HRU_SS_Frozen", false]}) then {
+                                            if (!isNull _proj) then { deleteVehicle _proj; };
+                                        };
+                                    }];
+                                };
+                            }] remoteExec ["call", _x];
+                        } else {
+                            if (!_inZone && {_isFrz}) then {
+                                _x setVariable ["HRU_SS_Frozen", false, true];
+                                [_x, {
+                                    params ["_u"];
+                                    if (isNull _u) exitWith {};
+                                    _u allowDamage true;
+                                    _u setCaptive (_u getVariable ["HRU_SS_OrigCaptive", false]);
+                                    _u enableAI "TARGET";
+                                    _u enableAI "AUTOTARGET";
+                                    _u enableAI "AUTOCOMBAT";
+                                }] remoteExec ["call", _x];
+                            };
+                        };
+                    };
+                } forEach allUnits;
+            };
+        }, 1.0, []] call CBA_fnc_addPerFrameHandler;
     };
 };
 
@@ -54,7 +100,10 @@ if (isServer) then {
     if (!hasInterface || {isNull player}) exitWith {};
 
     if (_isActive) then {
-        player allowDamage false;
+        private _zRad = missionNamespace getVariable ["HRU_SafeStart_ZoneRadius", 0];
+        private _zPos = missionNamespace getVariable ["HRU_SafeStart_ZoneCenter", [0, 0, 0]];
+        private _inZone = (_zRad <= 0) || {(player distance2D _zPos) <= _zRad};
+        player allowDamage (!_inZone);
         if (!isNil "ace_safemode_fnc_setWeaponSafety" && {currentWeapon player != ""}) then {
             [player, currentWeapon player, true] call ace_safemode_fnc_setWeaponSafety;
         };
@@ -81,7 +130,17 @@ if (isServer) then {
             missionNamespace getVariable ["HRU_safestart_cinematicIntro", true]
         ];
         if (_doIntro) then {
-            [] spawn HRU_safestart_fnc_playCinematicIntro;
+            private _modShots = missionNamespace getVariable ["HRU_Intro_Shots", []];
+            if (count _modShots > 0) then {
+                private _trig = (_modShots select 0) getOrDefault ["trigger", "ON_SAFESTART_END"];
+                if (_trig == "ON_SAFESTART_END") then {
+                    [] spawn HRU_safestart_fnc_playIntroSequence;
+                } else {
+                    [] spawn HRU_safestart_fnc_playCinematicIntro;
+                };
+            } else {
+                [] spawn HRU_safestart_fnc_playCinematicIntro;
+            };
         };
     };
 }] call CBA_fnc_addEventHandler;
@@ -94,17 +153,37 @@ if (!hasInterface) exitWith {};
         "HRU_SafeStartLayer" cutText ["", "PLAIN"];
     };
 
-    // Blokada wystrzalow i rzucania granatow podczas SafeStartu (z natychmiastowym kasowaniem pocisku)
+    // Blokada wystrzalow i rzucania granatow podczas SafeStartu (z respektowaniem strefy ZoneRadius!)
     player addEventHandler ["FiredMan", {
         params ["_unit", "_weapon", "_muzzle", "_mode", "_ammo", "_magazine", "_projectile"];
         if !(missionNamespace getVariable ["HRU_SafeStart_Active", false]) exitWith {};
+        private _zRad = missionNamespace getVariable ["HRU_SafeStart_ZoneRadius", 0];
+        private _zPos = missionNamespace getVariable ["HRU_SafeStart_ZoneCenter", [0, 0, 0]];
+        if (_zRad > 0 && {(player distance2D _zPos) > _zRad}) exitWith {};
         if (!isNull _projectile) then { deleteVehicle _projectile; };
-        hintSilent "SafeStart AKTYWNY — prowadzenie ognia i rzucanie granatów jest zablokowane.";
+        hintSilent "SafeStart AKTYWNY — prowadzenie ognia i rzucanie granatów w strefie jest zablokowane.";
     }];
+
+    // Automatyczne odtworzenie Intro na starcie misji, jesli ustawiono AutoTrigger = ON_MISSION_START
+    [] spawn {
+        uiSleep 1.2;
+        private _modShots = missionNamespace getVariable ["HRU_Intro_Shots", []];
+        if (count _modShots > 0) then {
+            private _hasOnStart = ({(_x getOrDefault ["trigger", ""]) == "ON_MISSION_START"} count _modShots) > 0;
+            if (_hasOnStart) then {
+                waitUntil { isNull (findDisplay 84100) };
+                uiSleep 0.3;
+                [] spawn HRU_safestart_fnc_playIntroSequence;
+            };
+        };
+    };
 
     // Jesli gracz wszedl JIP w trakcie aktywnego SafeStartu
     if (missionNamespace getVariable ["HRU_SafeStart_Active", false]) then {
-        player allowDamage false;
+        private _zRad = missionNamespace getVariable ["HRU_SafeStart_ZoneRadius", 0];
+        private _zPos = missionNamespace getVariable ["HRU_SafeStart_ZoneCenter", [0, 0, 0]];
+        private _inZone = (_zRad <= 0) || {(player distance2D _zPos) <= _zRad};
+        player allowDamage (!_inZone);
         "HRU_SafeStartLayer" cutRsc ["HRU_SafeStartOverlay", "PLAIN", 0.2, true];
     };
 
@@ -166,7 +245,10 @@ if (!hasInterface) exitWith {};
         "HRU_SafeStartLayer" cutText ["", "PLAIN"];
     };
 
-        player allowDamage false;
+        private _zRad = missionNamespace getVariable ["HRU_SafeStart_ZoneRadius", 0];
+        private _zPos = missionNamespace getVariable ["HRU_SafeStart_ZoneCenter", [0, 0, 0]];
+        private _inZone = (_zRad <= 0) || {(player distance2D _zPos) <= _zRad};
+        player allowDamage (!_inZone);
 
         // Nie zaslaniaj lewego panelu podczas wyboru roli w oknie 3D Stagingu (IDD 84100)
         private _stagingOpen = !isNull (findDisplay 84100);

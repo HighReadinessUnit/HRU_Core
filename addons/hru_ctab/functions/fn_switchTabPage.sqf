@@ -318,6 +318,7 @@ if (toUpper _page == "ADMIN" && {call HRU_ctab_fnc_isAdminUser}) exitWith {
     if (!isNull _hdrTitle) then { _hdrTitle ctrlSetText "HRUSTAFF // PANEL ADMINISTRACYJNY"; };
     private _leftBtns = [
         ["SafeStart ON / START (10s)", "TOGGLE_SAFESTART"],
+        ["Odtwórz Intro wszystkim", "PLAY_INTRO_ALL"],
         ["Podgląd Statystyk (LIVE)", "VIEW_STATS"],
         ["ENDEX (Zapisz Statystyki)", "ENDEX"],
         ["Get ZEUS (Przypisz Kuratora)", "GET_ZEUS"],
@@ -330,7 +331,7 @@ if (toUpper _page == "ADMIN" && {call HRU_ctab_fnc_isAdminUser}) exitWith {
         private _b = _disp ctrlCreate ["HRU_RscButtonDark", -1, _grpCtrl];
         _b ctrlSetText _lbl;
         _b ctrlSetBackgroundColor [0.06, 0.08, 0.10, 0.94];
-        _b ctrlSetPosition [_w * 0.04, _h * (0.05 + (_forEachIndex * 0.125)), _w * 0.38, _h * 0.095];
+        _b ctrlSetPosition [_w * 0.04, _h * (0.04 + (_forEachIndex * 0.115)), _w * 0.38, _h * 0.088];
         _b setVariable ["HRU_AdminCmd", _cmd];
         _b ctrlAddEventHandler ["ButtonClick", {
             params ["_c"];

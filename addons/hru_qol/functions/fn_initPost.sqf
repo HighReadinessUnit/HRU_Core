@@ -130,6 +130,16 @@ if (!hasInterface) exitWith {};
     [20, [true, false, false]]
 ] call CBA_fnc_addKeybind;
 
+// Skrot klawiszowy Alt + HOME (DIK 199 + Alt, brak kolizji z ACE microDAGR pod samym HOME!) -> Tryb Kinowy
+[
+    "HRU Operations",
+    "HRU_CinematicHudAltKey",
+    ["Tryb Kinowy (Ukryj / Pokaż cały HUD + staminę + mody)", "Ukrywa cały interfejs gry wraz ze staminą i nakładkami modów (DUI, ACE, TFAR, czat, HRU) dla czystego, kinowego obrazu."],
+    { call HRU_qol_fnc_toggleCinematicHud; true },
+    {},
+    [199, [false, false, true]]
+] call CBA_fnc_addKeybind;
+
 [] spawn {
     waitUntil { !isNull player && {!isNil "CBA_missionTime"} && {CBA_missionTime > 0.8} };
     if (call HRU_main_fnc_isMenuScene) exitWith {};

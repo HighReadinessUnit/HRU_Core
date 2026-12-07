@@ -79,8 +79,11 @@ if (_activeTab == "PACKAGE") exitWith {
         _perksHtml
     ];
 
+    private _hasIntro = count (missionNamespace getVariable ["HRU_Intro_Shots", []]) > 0;
+    private _boxH = if (_hasIntro) then { 0.49 * safezoneH } else { 0.44 * safezoneH };
+
     private _bg = _mapDisp ctrlCreate ["HRU_RscPanel", -1, _drawer];
-    _bg ctrlSetPosition [0, 0, _innerW, 0.44 * safezoneH];
+    _bg ctrlSetPosition [0, 0, _innerW, _boxH];
     _bg ctrlSetBackgroundColor [0.05, 0.05, 0.06, 0.95];
     _bg ctrlCommit 0;
 
@@ -92,6 +95,17 @@ if (_activeTab == "PACKAGE") exitWith {
     _txt ctrlSetPosition [0.01 * safezoneW, 0.014 * safezoneH, _innerW - (0.02 * safezoneW), 0.41 * safezoneH];
     _txt ctrlSetStructuredText parseText _html;
     _txt ctrlCommit 0;
+
+    if (_hasIntro && {!isNil "HRU_safestart_fnc_playIntroSequence"}) then {
+        private _btnReplay = _mapDisp ctrlCreate ["HRU_RscButtonTeal", -1, _drawer];
+        _btnReplay ctrlSetText "Odtwórz Intro operacji ponownie";
+        _btnReplay ctrlSetPosition [0.01 * safezoneW, 0.438 * safezoneH, _innerW - (0.02 * safezoneW), 0.036 * safezoneH];
+        _btnReplay ctrlAddEventHandler ["ButtonClick", {
+            openMap [false, false];
+            [] spawn HRU_safestart_fnc_playIntroSequence;
+        }];
+        _btnReplay ctrlCommit 0;
+    };
 };
 
 // === ZAKLADKA 2: ORBAT LIVE Z ROLAMI, RADIAMI TFAR (SR TYLKO DLA WLASNEJ DRUZYNY + LR DLA RTO) I SYLWETKAMI BRONI ===

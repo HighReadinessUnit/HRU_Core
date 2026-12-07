@@ -39,6 +39,14 @@ switch (_cmd) do {
         };
     };
 
+    case "PLAY_INTRO_ALL": {
+        closeDialog 0;
+        if (!isNil "HRU_safestart_fnc_playIntroSequence") then {
+            [] remoteExec ["HRU_safestart_fnc_playIntroSequence", 0];
+            systemChat "[HRUSTAFF] Uruchomiono sekwencję Intro synchronicznie dla wszystkich graczy.";
+        };
+    };
+
     case "VIEW_STATS": {
         closeDialog 0;
         missionNamespace setVariable ["HRU_Stats_AdminLiveMode", true];

@@ -91,16 +91,15 @@ private _fncApplyTex = {
             { true }
         ] call ace_interact_menu_fnc_createAction;
         [_scr, 0, ["ACE_MainActions"], _actOpen] call ace_interact_menu_fnc_addActionToObject;
-    } else {
-        _scr addAction [
-            format ["<t color='#b69971'>[HRU] Powiększ ekran: %1</t>", _title],
-            {
-                params ["_target"];
-                [_target getVariable ["HRU_Screen_State", createHashMap]] call HRU_intel_fnc_openScreenViewer;
-            },
-            nil, 1.5, true, true, "", "true", 6
-        ];
     };
+    _scr addAction [
+        format ["<t color='#b69971'>[HRU] Powiększ ekran: %1</t>", _title],
+        {
+            params ["_target"];
+            [_target getVariable ["HRU_Screen_State", createHashMap]] call HRU_intel_fnc_openScreenViewer;
+        },
+        nil, 6, true, true, "", "(_this distance _target) < 5"
+    ];
 } forEach _screens;
 
 // Lekki PFH zarzadzajacy kamera PiP tylko gdy gracz jest w promieniu 25m od ekranu (albo ma otwarty pelny ekran!)

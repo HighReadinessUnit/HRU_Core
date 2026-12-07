@@ -82,6 +82,7 @@ if (!hasInterface) exitWith {};
                 "<font color='#FFD54F'>[Shift + T]</font> — <b>Ping Taktyczny 3D</b> w kolorze Twojej sekcji / drużyny<br/>" +
                 "<font color='#FFD54F'>[Shift + J]</font> — Przełącz boczne okienko <b>Gotowości Drużyny</b> (dla Dowódcy / SL)<br/>" +
                 "<font color='#FFD54F'>[END]</font> — Bezpieczne wyciszenie dźwięku (Audio Ducking)<br/>" +
+                "<font color='#FFD54F'>[Alt + HOME]</font> — <b>Tryb Kinowy</b> (ukryj / pokaż cały HUD gry łącznie ze staminą i modami)<br/>" +
                 "<font color='#FFD54F'>[M]</font> — Mapa taktyczna: górny pasek <b>Briefing</b> | <b>ORBAT (LIVE)</b> | <b>Cele / Intel</b><br/>" +
                 "<font color='#FFD54F'>[Win / ACE Self-Interact]</font> → Wyposażenie → <b>Ekran Spawna 3D</b> (podczas SafeStartu) / <b>Zgłoś Gotowość</b><br/><br/>" +
                 "<font color='#b69971' size='14'>TABLET cTab / LOGISTYKA</font><br/>" +

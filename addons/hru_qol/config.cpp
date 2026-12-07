@@ -114,6 +114,7 @@ class CfgFunctions {
             class serverRequestRecovery {};
             class startRespawnHeadcam {};
             class sendTacticalPing {};
+            class toggleCinematicHud {};
         };
     };
 };
