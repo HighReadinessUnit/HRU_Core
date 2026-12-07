@@ -1,0 +1,215 @@
+version=54;
+class EditorData
+{
+	moveGridStep=1;
+	angleGridStep=0.2617994;
+	scaleGridStep=1;
+	autoGroupingDist=10;
+	toggles=1;
+	class ItemIDProvider
+	{
+		nextID=20;
+	};
+	class Camera
+	{
+		pos[]={4000,18,3978};
+		dir[]={0,-0.32,0.94};
+		up[]={0,0.94,0.32};
+		aside[]={1,0,0};
+	};
+};
+binarizationWanted=0;
+addons[]=
+{
+	"A3_Characters_F"
+};
+class AddonsMetaData
+{
+	class List
+	{
+		items=1;
+		class Item0
+		{
+			className="A3_Characters_F";
+			name="Arma 3 Alpha - Characters and Clothing";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+	};
+};
+randomSeed=1482910;
+class ScenarioData
+{
+	author="HRU Team";
+	overviewText="Uporzadkowany poligon testowy dla @HRU_Core i @HRU_Defender — Staging 3D, Spawner Durabook, Ekran Taktyczny PiP, Strzelnica UNISTATS, Logistyka HRULOG, ORBAT LIVE i tryb Obroncy.";
+};
+class Mission
+{
+	class Intel
+	{
+		briefingName="HRU Mod Suite — Poligon Testowy VR (Kompletny)";
+		timeOfChanges=1800.0002;
+		startWeather=0.10;
+		startWind=0.10;
+		forecastWeather=0.10;
+		forecastWind=0.10;
+		forecastWaves=0.10;
+		year=2035;
+		month=6;
+		day=24;
+		hour=10;
+		minute=30;
+		startFogDecay=0.014;
+		forecastFogDecay=0.014;
+	};
+	class Entities
+	{
+		items=3;
+		class Item0
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=4;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={4000,5,4000};
+					};
+					side="West";
+					flags=7;
+					class Attributes
+					{
+						isPlayer=1;
+						isPlayable=1;
+						rank="SERGEANT";
+						description="Dowódca Drużyny (SL)@Viper 1-1";
+					};
+					id=2;
+					type="B_Soldier_TL_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={4002,5,3998};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						isPlayable=1;
+						rank="CORPORAL";
+						description="Medyk Polowy@Viper 1-1";
+					};
+					id=3;
+					type="B_medic_F";
+				};
+				class Item2
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={3998,5,3998};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						isPlayable=1;
+						rank="CORPORAL";
+						description="RTO / JTAC@Viper 1-1";
+					};
+					id=8;
+					type="B_Soldier_F";
+				};
+				class Item3
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={4000,5,3996};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						isPlayable=1;
+						rank="PRIVATE";
+						description="Strzelec AT@Viper 1-1";
+					};
+					id=9;
+					type="B_soldier_LAT_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=1;
+		};
+		class Item1
+		{
+			dataType="Group";
+			side="Independent";
+			class Entities
+			{
+				items=1;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={4050,5,3985};
+					};
+					side="Independent";
+					flags=7;
+					class Attributes
+					{
+						isPlayable=1;
+						rank="CAPTAIN";
+						description="Oficer Obrony (Dyspozytor LIVE / CCTV)@Defender HQ";
+					};
+					id=5;
+					type="I_Soldier_TL_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=4;
+		};
+		class Item2
+		{
+			dataType="Group";
+			side="Civilian";
+			class Entities
+			{
+				items=1;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={4054,5,3988};
+					};
+					side="Civilian";
+					flags=5;
+					class Attributes
+					{
+						name="hru_demo_civ";
+					};
+					id=7;
+					type="C_man_1";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=6;
+		};
+	};
+};

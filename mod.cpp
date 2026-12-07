@@ -1,0 +1,11 @@
+name = "HRU Core Operations";
+author = "High Readiness Unit";
+logo = "logo_hru_ca.paa";
+logoOver = "logo_hru_ca.paa";
+logoSmall = "logo_hru_ca.paa";
+picture = "logo_hru_ca.paa";
+tooltip = "HRU Core Operations";
+tooltipOwned = "High Readiness Unit - Core Mod";
+overview = "Glowna paczka operacyjna High Readiness Unit: Staging 3D z pojazdem, SafeStart + Ready Check, HRUTAB (cTab + Admin), Spawner Pojazdow Durabook, Statystyki UTFN, Map Intel oraz Radio Samochodowe.";
+hideName = 0;
+hidePicture = 0;

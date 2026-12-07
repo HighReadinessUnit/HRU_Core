@@ -1,0 +1,14 @@
+class Header {
+    gameType = Coop;
+    minPlayers = 1;
+    maxPlayers = 10;
+};
+
+author = "HRU Team";
+onLoadName = "HRU Mod Suite - Poligon Testowy";
+onLoadMission = "Test Stagingu 3D z pojazdem, Map Intel, Radia LPF oraz trybu Defender w MP.";
+loadScreen = "\hru_menu\data\loading\load_01.jpg";
+respawn = "SIDE";
+respawnDelay = 3;
+enableTeamSwitch = 1;
+enableDebugConsole = 2;
