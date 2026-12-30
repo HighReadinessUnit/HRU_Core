@@ -159,14 +159,14 @@ if (!hasInterface) exitWith {};
     [199, [false, false, true]]
 ] call CBA_fnc_addKeybind;
 
-// Skrot klawiszowy Ctrl + Shift + V (DIK 47 + Shift + Ctrl) -> Tryb Solo: Kierowca + Strzelec jednoczesnie
+// Opcjonalny skrot klawiszowy CBA (domyslnie NIEPRZYPISANY — brak kolizji z klawiszem V do wysiadania z pojazdu!)
 [
     "HRU Operations",
     "HRU_ToggleSoloVehicleKey",
-    ["Tryb Solo w pojeździe (Kierowca + Strzelec jednocześnie)", "Przełącza możliwość kierowania pojazdem (WASD) jednocześnie ze stanowiska strzelca (jak przy przejęciu wozu w Zeusie)."],
+    ["Tryb Solo w pojeździe (Kierowca + Strzelec jednocześnie)", "Opcjonalny skrót do przełączania Trybu Solo (domyślnie nieprzypisany; główna aktywacja jest pod klawiszem Win w ACE wewnątrz pojazdu)."],
     { call HRU_qol_fnc_toggleSoloVehicle; true },
     {},
-    [47, [true, true, false]]
+    [0, [false, false, false]]
 ] call CBA_fnc_addKeybind;
 
 [] spawn {
@@ -174,9 +174,9 @@ if (!hasInterface) exitWith {};
     if (call HRU_main_fnc_isMenuScene) exitWith {};
 
     // Akcje ACE3 dla Trybu Solo w pojezdzie (Kierowca + Strzelec jednoczesnie)
-    // WAŻNE: W ACE3 wewnątrz pojazdu menu Self-Interaction (Ctrl+Win) wczytuje akcje z klasy POJAZDU (LandVehicle/Air/Ship), nie z obiektu gracza!
+    // Dostepne pod samym klawiszem Win (ACE_MainActions = 0) ORAZ pod Ctrl+Win (ACE_SelfActions = 1) wewnatrz pojazdu!
     if (!isNil "ace_interact_menu_fnc_createAction") then {
-        private _soloSelfAct = [
+        private _soloVehAct = [
             "HRU_SoloVehicleToggle",
             "Tryb Solo: Kierowca + Strzelec (WŁ./WYŁ.)",
             "\a3\ui_f\data\IGUI\Cfg\simpleTasks\types\car_ca.paa",
@@ -193,9 +193,12 @@ if (!hasInterface) exitWith {};
                 }
             }
         ] call ace_interact_menu_fnc_createAction;
-        ["LandVehicle", 1, ["ACE_SelfActions"], _soloSelfAct, true] call ace_interact_menu_fnc_addActionToClass;
-        ["Air", 1, ["ACE_SelfActions"], _soloSelfAct, true] call ace_interact_menu_fnc_addActionToClass;
-        ["Ship", 1, ["ACE_SelfActions"], _soloSelfAct, true] call ace_interact_menu_fnc_addActionToClass;
+        ["LandVehicle", 0, ["ACE_MainActions"], _soloVehAct, true] call ace_interact_menu_fnc_addActionToClass;
+        ["Air", 0, ["ACE_MainActions"], _soloVehAct, true] call ace_interact_menu_fnc_addActionToClass;
+        ["Ship", 0, ["ACE_MainActions"], _soloVehAct, true] call ace_interact_menu_fnc_addActionToClass;
+        ["LandVehicle", 1, ["ACE_SelfActions"], _soloVehAct, true] call ace_interact_menu_fnc_addActionToClass;
+        ["Air", 1, ["ACE_SelfActions"], _soloVehAct, true] call ace_interact_menu_fnc_addActionToClass;
+        ["Ship", 1, ["ACE_SelfActions"], _soloVehAct, true] call ace_interact_menu_fnc_addActionToClass;
 
         // Pozwala innemu zywemu graczowi zwolnic fotel kierowcy, gdy woz jest w Trybie Solo
         private _releaseSoloAct = [
