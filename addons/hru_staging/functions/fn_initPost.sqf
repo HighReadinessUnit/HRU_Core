@@ -125,7 +125,8 @@ if (!hasInterface) exitWith {};
     waitUntil { !isNull player && {alive player} && {!isNull (findDisplay 46)} && {CBA_missionTime > 0.6} };
     if (call HRU_main_fnc_isMenuScene) exitWith {};
 
-    // Akcje ACE Self-Interaction: Powrot do ekranu Stagingu (w trakcie SafeStartu) + Szybkie oznaczenie wlasnej Gotowosci (✓)
+    // Akcje ACE Self-Interaction: widoczne WYLACZNIE gdy na misji postawiono modul HRU_Module_Staging
+    // oraz trwa SafeStart LUB gracz wszedl pierwszy raz (JIP) i nie odbyl jeszcze startowego Stagingu!
     if (!isNil "ace_interact_menu_fnc_createAction") then {
         private _reopenAct = [
             "HRU_ReopenStaging",
@@ -133,9 +134,18 @@ if (!hasInterface) exitWith {};
             "\a3\ui_f\data\IGUI\Cfg\Actions\gear_ca.paa",
             {
                 private _savedArgs = missionNamespace getVariable ["HRU_Staging_LastArgs", []];
-                _savedArgs call HRU_staging_fnc_openStaging;
+                if (count _savedArgs > 0) then {
+                    _savedArgs call HRU_staging_fnc_openStaging;
+                };
             },
-            { (missionNamespace getVariable ["HRU_SafeStart_Active", false]) || {!(player getVariable ["HRU_Staging_Deployed", false])} }
+            {
+                (count ((missionNamespace getVariable ["HRU_Staging_Modules", []]) select {!isNull _x}) > 0)
+                && {(count (missionNamespace getVariable ["HRU_Staging_LastArgs", []])) > 0}
+                && {
+                    (missionNamespace getVariable ["HRU_SafeStart_Active", false])
+                    || {!(player getVariable ["HRU_Staging_Deployed", false])}
+                }
+            }
         ] call ace_interact_menu_fnc_createAction;
         [player, 1, ["ACE_SelfActions", "ACE_Equipment"], _reopenAct] call ace_interact_menu_fnc_addActionToObject;
 
@@ -144,7 +154,13 @@ if (!hasInterface) exitWith {};
             "Zgłoś / Cofnij Gotowość (✓)",
             "\a3\ui_f\data\IGUI\Cfg\Actions\ico_ON_ca.paa",
             { call HRU_staging_fnc_toggleReadyStatus; },
-            { true }
+            {
+                (missionNamespace getVariable ["HRU_SafeStart_Active", false])
+                || {
+                    (count ((missionNamespace getVariable ["HRU_Staging_Modules", []]) select {!isNull _x}) > 0)
+                    && {!(player getVariable ["HRU_Staging_Deployed", false])}
+                }
+            }
         ] call ace_interact_menu_fnc_createAction;
         [player, 1, ["ACE_SelfActions", "ACE_Equipment"], _rdyAct] call ace_interact_menu_fnc_addActionToObject;
     };
@@ -157,12 +173,18 @@ if (!hasInterface) exitWith {};
             "HRU_LeaderReadyLayer" cutText ["", "PLAIN"];
         };
 
+        private _zeusDisp = findDisplay 312;
+        private _zeusUiHidden = !isNull _zeusDisp && {
+            ({ (ctrlIDC _x != 84980) && !(ctrlIDC _x in [50, 51]) && ctrlShown _x && ((ctrlFade _x) < 0.5) } count (allControls _zeusDisp)) == 0
+        };
+        private _cinHide = (missionNamespace getVariable ["HRU_QOL_CinematicHud", false]) || _zeusUiHidden;
+
         private _grp = group player;
         private _isSL = (leader _grp == player);
         private _wantShow = missionNamespace getVariable ["HRU_Staging_ShowLeaderHud", true];
         private _inStaging = !isNull (findDisplay 84100);
 
-        if (!_isSL || {!_wantShow} || {_inStaging}) exitWith {
+        if (!_isSL || {!_wantShow} || {_inStaging} || {_cinHide}) exitWith {
             if (!isNull (uiNamespace getVariable ["HRU_LeaderReadyDisp", displayNull])) then {
                 "HRU_LeaderReadyLayer" cutText ["", "PLAIN"];
             };
@@ -232,7 +254,7 @@ if (!hasInterface) exitWith {};
     };
 
     if (!isNull _myModule) exitWith {
-        private _vehClass = _myModule getVariable ["VehicleClass", missionNamespace getVariable ["HRU_staging_defaultVehicle", "B_MRAP_01_F"]];
+        private _vehClass = _myModule getVariable ["VehicleClass", missionNamespace getVariable ["HRU_staging_defaultVehicle", ""]];
         private _deployMarker = _myModule getVariable ["DeployMarker", ""];
         private _moveInVeh = _myModule getVariable ["MoveInVehicle", false];
         missionNamespace setVariable ["HRU_Staging_ActiveWhitelist", _myModule getVariable ["ArsenalWhitelist", ""]];
@@ -273,12 +295,15 @@ if (!hasInterface) exitWith {};
         [getPosATL _myModule, getDir _myModule, _vehClass, _deployPos, _deployDir, _moveInVeh, _syncedVehs] call HRU_staging_fnc_openStaging;
     };
 
-    // Tryb automatyczny wg polozenia gracza na mapie (gdy tworca misji nie postawil modulu 3DEN)
-    if (missionNamespace getVariable ["HRU_staging_alwaysWithoutModule", true]) then {
+    // Tryb automatyczny wg polozenia gracza na mapie (tylko gdy admin jawnie wlaczyl te opcje w CBA)
+    if (missionNamespace getVariable ["HRU_staging_alwaysWithoutModule", false]) then {
         private _ldr = leader (group player);
         private _basePos = getPosATL _ldr;
         private _baseDir = getDir _ldr;
-        private _defaultVeh = missionNamespace getVariable ["HRU_staging_defaultVehicle", "B_MRAP_01_F"];
+        private _defaultVeh = missionNamespace getVariable ["HRU_staging_defaultVehicle", ""];
         [_basePos, _baseDir, _defaultVeh, _basePos, _baseDir, false] call HRU_staging_fnc_openStaging;
+    } else {
+        // Brak modulu HRU_Module_Staging na misji -> zablokuj dostep do Stagingu/Arsenalu w trakcie misji
+        player setVariable ["HRU_Staging_Deployed", true, true];
     };
 };

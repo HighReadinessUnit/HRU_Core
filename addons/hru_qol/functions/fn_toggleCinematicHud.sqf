@@ -51,6 +51,19 @@ private _fncApplyHide = {
             };
         } forEach _allHudDisps;
 
+        // W trybie Zeusa (IDD 312) ukryj takze pasek [HRU ZEUS] FPS/AI oraz panele boczne (zostawiajac aktywne sterowanie kamera IDC 50/51)
+        private _zeusDisp = findDisplay 312;
+        if (!isNull _zeusDisp) then {
+            {
+                if (!(ctrlIDC _x in [50, 51]) && {ctrlShown _x || {(ctrlFade _x) < 0.99}}) then {
+                    _x ctrlShow false;
+                    _x ctrlSetFade 1;
+                    _x ctrlCommit 0;
+                    _hiddenCtrls pushBackUnique _x;
+                };
+            } forEach (allControls _zeusDisp);
+        };
+
         uiNamespace setVariable ["HRU_QOL_CinHiddenCtrls", _hiddenCtrls];
     } else {
         showHUD true;
@@ -87,7 +100,7 @@ if (_active) then {
     [true] call _fncApplyHide;
     private _id = [{
         if !(missionNamespace getVariable ["HRU_QOL_CinematicHud", false]) exitWith {};
-        if (visibleMap || {dialog}) exitWith {};
+        if (visibleMap || {dialog && {isNull (findDisplay 312)}}) exitWith {};
         params ["_args"];
         [true] call (_args select 0);
     }, 0.25, [_fncApplyHide]] call CBA_fnc_addPerFrameHandler;

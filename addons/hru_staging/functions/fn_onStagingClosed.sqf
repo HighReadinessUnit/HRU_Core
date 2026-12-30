@@ -8,4 +8,9 @@ if (missionNamespace getVariable ["HRU_Staging_ReopeningArsenal", false]) exitWi
     call HRU_staging_fnc_cleanupScene;
 };
 
+// Jesli SafeStart juz nie trwa, zamkniecie okna klawiszem ESC zamyka jednorazowe okno wejscia JIP (blokuje otwarcie Arsenalu w trakcie misji)
+if !(missionNamespace getVariable ["HRU_SafeStart_Active", false]) then {
+    player setVariable ["HRU_Staging_Deployed", true, true];
+};
+
 call HRU_staging_fnc_cleanupScene;

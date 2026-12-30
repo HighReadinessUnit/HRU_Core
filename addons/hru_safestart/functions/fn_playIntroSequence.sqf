@@ -65,10 +65,10 @@ missionNamespace setVariable ["HRU_Intro_Skip", false];
                     "<t size='1.75' font='PuristaBold' color='#b69971'>%1</t><br/><t size='0.95' font='PuristaMedium' color='#E8DEC8'>%2</t><br/><t size='0.65' color='#8D8477'>[SPACJA — Pomiń Intro]</t>",
                     _title, _sub
                 ],
-                "PLAIN DOWN", 0.5, true, true
+                "PLAIN DOWN", ((_dur * 0.14) max 0.90), true, true
             ];
         } else {
-            titleText ["<t size='0.65' color='#8D8477'>[SPACJA — Pomiń Intro]</t>", "PLAIN DOWN", 0.3, true, true];
+            titleText ["<t size='0.65' color='#8D8477'>[SPACJA — Pomiń Intro]</t>", "PLAIN DOWN", ((_dur * 0.14) max 0.65), true, true];
         };
 
         // --- TRYB A: ANIMOWANA MAPA TAKTYCZNA NATO (APP-6 MISSION VERBS + LINIA FRONTU FLOT) ---

@@ -55,8 +55,24 @@ class HRU_TabletDialog {
             colorText[] = {0.714, 0.600, 0.443, 1};
             x = HRU_PX_X(322);
             y = HRU_PX_Y(497);
-            w = HRU_PX_W(900);
+            w = HRU_PX_W(640);
             h = HRU_PX_H(40);
+        };
+        class ScreenHeaderTelemetry: HRU_RscStructured {
+            idc = 84706;
+            text = "";
+            x = HRU_PX_X(965);
+            y = HRU_PX_Y(501);
+            w = HRU_PX_W(618);
+            h = HRU_PX_H(36);
+        };
+        class ScreenHeaderAccent: HRU_RscAccentLine {
+            idc = -1;
+            x = HRU_PX_X(257);
+            y = HRU_PX_Y(541);
+            w = HRU_PX_W(1341);
+            h = HRU_PX_H(3);
+            colorBackground[] = {0.714, 0.600, 0.443, 0.78};
         };
 
         // Kontener dynamiczny na zawartosc ekranu (Strona 1: HRUTAB / Strona 2: HRUSTAFF)

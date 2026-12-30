@@ -16,6 +16,25 @@ if (isServer) then {
     missionNamespace setVariable ["HRU_QOL_SavedSnapshots", createHashMap];
     missionNamespace setVariable ["HRU_GC_LastRun", CBA_missionTime];
 
+    // Sprzatanie wirtualnego kierowcy Trybu Solo, jesli gracz rozlaczyl sie z serwera podczas jazdy
+    addMissionEventHandler ["HandleDisconnect", {
+        params ["_unit", "_id", "_uid"];
+        {
+            if ((_x getVariable ["HRU_SoloDriver_Virtual", false]) && {(_x getVariable ["HRU_SoloDriver_OwnerUID", ""]) == _uid}) then {
+                private _v = vehicle _x;
+                private _g = group _x;
+                moveOut _x;
+                deleteVehicle _x;
+                if (!isNull _v && {_v != _x}) then {
+                    _v setVariable ["HRU_SoloDriver_Unit", objNull, true];
+                    _v setVariable ["HRU_SoloDriver_Controller", objNull, true];
+                };
+                if (!isNull _g && {count (units _g) == 0}) then { deleteGroup _g; };
+            };
+        } forEach allUnits;
+        false
+    }];
+
     [{
         if !(missionNamespace getVariable ["HRU_qol_enableGC", true]) exitWith {};
         if (missionNamespace getVariable ["HRU_GC_CountdownActive", false]) exitWith {};
@@ -140,9 +159,73 @@ if (!hasInterface) exitWith {};
     [199, [false, false, true]]
 ] call CBA_fnc_addKeybind;
 
+// Skrot klawiszowy Ctrl + Shift + V (DIK 47 + Shift + Ctrl) -> Tryb Solo: Kierowca + Strzelec jednoczesnie
+[
+    "HRU Operations",
+    "HRU_ToggleSoloVehicleKey",
+    ["Tryb Solo w pojeździe (Kierowca + Strzelec jednocześnie)", "Przełącza możliwość kierowania pojazdem (WASD) jednocześnie ze stanowiska strzelca (jak przy przejęciu wozu w Zeusie)."],
+    { call HRU_qol_fnc_toggleSoloVehicle; true },
+    {},
+    [47, [true, true, false]]
+] call CBA_fnc_addKeybind;
+
 [] spawn {
     waitUntil { !isNull player && {!isNil "CBA_missionTime"} && {CBA_missionTime > 0.8} };
     if (call HRU_main_fnc_isMenuScene) exitWith {};
+
+    // Akcje ACE3 dla Trybu Solo w pojezdzie (Kierowca + Strzelec jednoczesnie)
+    if (!isNil "ace_interact_menu_fnc_createAction") then {
+        private _soloSelfAct = [
+            "HRU_SoloVehicleToggle",
+            "Tryb Solo: Kierowca + Strzelec (WŁ./WYŁ.)",
+            "\a3\ui_f\data\IGUI\Cfg\simpleTasks\types\car_ca.paa",
+            { call HRU_qol_fnc_toggleSoloVehicle; },
+            {
+                (missionNamespace getVariable ["HRU_qol_allowSoloVehicle", true])
+                && {alive _player}
+                && {vehicle _player != _player}
+                && {
+                    private _v = vehicle _player;
+                    private _d = driver _v;
+                    ((count (allTurrets [_v, false])) > 0)
+                    && {(isNull _d) || {_d == _player} || {!isPlayer _d}}
+                }
+            }
+        ] call ace_interact_menu_fnc_createAction;
+        [player, 1, ["ACE_SelfActions"], _soloSelfAct] call ace_interact_menu_fnc_addActionToObject;
+
+        // Pozwala innemu zywemu graczowi zwolnic fotel kierowcy, gdy woz jest w Trybie Solo
+        private _releaseSoloAct = [
+            "HRU_SoloVehicleReleaseDriver",
+            "Zwolnij fotel kierowcy (Wyłącz Tryb Solo)",
+            "\a3\ui_f\data\IGUI\Cfg\Actions\getindriver_ca.paa",
+            {
+                params ["_target", "_player"];
+                private _vDrv = _target getVariable ["HRU_SoloDriver_Unit", objNull];
+                if (!isNull _vDrv) then {
+                    [[_target, _vDrv], {
+                        params ["_v", "_d"];
+                        if (!isNull _d) then {
+                            private _g = group _d;
+                            moveOut _d;
+                            deleteVehicle _d;
+                            if (!isNull _g && {count (units _g) == 0}) then { deleteGroup _g; };
+                        };
+                        if (!isNull _v) then {
+                            _v setVariable ["HRU_SoloDriver_Unit", objNull, true];
+                            _v setVariable ["HRU_SoloDriver_Controller", objNull, true];
+                        };
+                    }] remoteExec ["call", 2];
+                    systemChat "[HRU] Zwolniono fotel kierowcy — możesz wsiąść za kierownicę.";
+                };
+            },
+            {
+                alive _target
+                && {!isNull (_target getVariable ["HRU_SoloDriver_Unit", objNull])}
+            }
+        ] call ace_interact_menu_fnc_createAction;
+        ["LandVehicle", 0, ["ACE_MainActions"], _releaseSoloAct, true] call ace_interact_menu_fnc_addActionToClass;
+    };
 
     // Rysowanie taktycznych Pingow 3D w kolorze grupy nadawcy + ciemny obrys kontrastowy widoczny na jasnych budynkach Altis!
     addMissionEventHandler ["Draw3D", {
@@ -221,7 +304,8 @@ if (!hasInterface) exitWith {};
             };
         };
 
-        if (_smart3PP && {driver _veh != player} && {cameraView == "EXTERNAL"}) exitWith {
+        private _isSoloCtl = (_veh getVariable ["HRU_SoloDriver_Controller", objNull]) == player;
+        if (_smart3PP && {driver _veh != player} && {!_isSoloCtl} && {cameraView == "EXTERNAL"}) exitWith {
             _veh switchCamera "INTERNAL";
         };
 
@@ -312,6 +396,7 @@ if (!hasInterface) exitWith {};
     }, 0.12, []] call CBA_fnc_addPerFrameHandler;
 
     // Pasek Monitora FPS Serwera i AI w interfejsie Zeusa (Y -> IDD 312) w palecie #b69971
+    // Respektuje zarowno ukrycie UI Zeusa klawiszem BACKSPACE, jak i Tryb Kinowy HRU (Alt + HOME)!
     [{
         disableSerialization;
         private _zeusDisp = findDisplay 312;
@@ -325,6 +410,26 @@ if (!hasInterface) exitWith {};
             _bar ctrlCommit 0;
         };
 
+        // Wykryj czy Zeus schowal swoj interfejs (BACKSPACE wygasza panele boczne i kompas na IDD 312)
+        private _zeusNativeVisible = ({
+            (ctrlIDC _x != 84980) && !(ctrlIDC _x in [50, 51]) && ctrlShown _x && ((ctrlFade _x) < 0.5)
+        } count (allControls _zeusDisp)) > 0;
+
+        private _shouldHide = (!_zeusNativeVisible) || {missionNamespace getVariable ["HRU_QOL_CinematicHud", false]};
+        if (_shouldHide) exitWith {
+            if (ctrlShown _bar || {(ctrlFade _bar) < 0.99}) then {
+                _bar ctrlShow false;
+                _bar ctrlSetFade 1;
+                _bar ctrlCommit 0;
+            };
+        };
+
+        if (!(ctrlShown _bar) || {(ctrlFade _bar) > 0.01}) then {
+            _bar ctrlShow true;
+            _bar ctrlSetFade 0;
+            _bar ctrlCommit 0;
+        };
+
         private _diag = missionNamespace getVariable ["HRU_Server_DiagStats", [round diag_fps, count allPlayers, 0]];
         _diag params ["_sFps", "_pCnt", "_aiCnt"];
         private _fpsCol = if (_sFps >= 25) then {"#b69971"} else {"#FF8A65"};
@@ -332,5 +437,5 @@ if (!hasInterface) exitWith {};
             "<t align='center' size='0.78' color='#E0D8CC'><t color='#b69971' font='PuristaSemiBold'>[HRU ZEUS]</t>  Serwer: <t color='%1'>%2 FPS</t>  |  Gracze: %3  |  AI: %4</t>",
             _fpsCol, _sFps, _pCnt, _aiCnt
         ];
-    }, 1.5, []] call CBA_fnc_addPerFrameHandler;
+    }, 0.25, []] call CBA_fnc_addPerFrameHandler;
 };

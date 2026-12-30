@@ -15,7 +15,9 @@ class RscPicture;
 class RscPictureKeepAspect;
 class RscControlsGroupNoScrollbars;
 class HRU_RscPanel;
+class HRU_RscAccentLine;
 class HRU_RscLabel;
+class HRU_RscStructured;
 class HRU_RscButtonDark;
 
 class HRU_CtabAppHotspot: HRU_RscButtonDark {

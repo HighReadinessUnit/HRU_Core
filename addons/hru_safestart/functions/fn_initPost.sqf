@@ -250,11 +250,16 @@ if (!hasInterface) exitWith {};
         private _inZone = (_zRad <= 0) || {(player distance2D _zPos) <= _zRad};
         player allowDamage (!_inZone);
 
-        // Nie zaslaniaj lewego panelu podczas wyboru roli w oknie 3D Stagingu (IDD 84100)
+        // Nie zaslaniaj lewego panelu podczas wyboru roli w oknie 3D Stagingu (IDD 84100), ani w Trybie Kinowym / ukrytym UI Zeusa
+        private _zeusDisp = findDisplay 312;
+        private _zeusUiHidden = !isNull _zeusDisp && {
+            ({ (ctrlIDC _x != 84980) && !(ctrlIDC _x in [50, 51]) && ctrlShown _x && ((ctrlFade _x) < 0.5) } count (allControls _zeusDisp)) == 0
+        };
         private _stagingOpen = !isNull (findDisplay 84100);
+        private _hideOverlay = _stagingOpen || {(missionNamespace getVariable ["HRU_QOL_CinematicHud", false])} || {_zeusUiHidden};
         private _hudDisp = uiNamespace getVariable ["HRU_SafeStartHudDisp", displayNull];
 
-        if (_stagingOpen) then {
+        if (_hideOverlay) then {
             if (!isNull _hudDisp) then { "HRU_SafeStartLayer" cutText ["", "PLAIN"]; };
         } else {
             if (isNull _hudDisp) then {

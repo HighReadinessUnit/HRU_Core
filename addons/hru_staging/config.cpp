@@ -100,9 +100,9 @@ class CfgVehicles {
             class VehicleClass: Edit {
                 property = "HRU_Staging_VehicleClass";
                 displayName = "Klasy pojazdow (gdy nie zsynchronizowano fizycznych aut)";
-                tooltip = "Mozesz zsynchronizowac (Sync To) od 1 do 3 postawionych w 3DEN pojazdow z tym modulem ALBO wpisac tutaj 1-3 klasy po przecinku (np. B_MRAP_01_F, B_Heli_Light_01_F).";
+                tooltip = "Zsynchronizuj (Sync To) od 1 do 3 postawionych w 3DEN pojazdow z tym modulem ALBO wpisz tutaj 1-3 klasy po przecinku (np. B_MRAP_01_F). Puste = brak dodatkowego spawnu pojazdow.";
                 typeName = "STRING";
-                defaultValue = """B_MRAP_01_F""";
+                defaultValue = """""";
             };
             class DeployMarker: Edit {
                 property = "HRU_Staging_DeployMarker";

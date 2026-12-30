@@ -115,6 +115,7 @@ class CfgFunctions {
             class startRespawnHeadcam {};
             class sendTacticalPing {};
             class toggleCinematicHud {};
+            class toggleSoloVehicle {};
         };
     };
 };

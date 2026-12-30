@@ -7,7 +7,7 @@
 if (isServer) then {
     [{
         private _srvFps = round diag_fps;
-        private _aiCnt  = {alive _x && {!isPlayer _x}} count allUnits;
+        private _aiCnt  = {alive _x && {!isPlayer _x} && {!(_x getVariable ["HRU_SoloDriver_Virtual", false])}} count allUnits;
         private _plrCnt = count allPlayers;
         missionNamespace setVariable ["HRU_Server_DiagStats", [_srvFps, _plrCnt, _aiCnt], true];
     }, 3.0, []] call CBA_fnc_addPerFrameHandler;

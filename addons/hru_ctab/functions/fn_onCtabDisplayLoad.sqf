@@ -1,8 +1,8 @@
 /*
     HRU_ctab_fnc_onCtabDisplayLoad
-    Integruje aplikacje pulpitowe "HRUTAB" (Operator) oraz "HRUSTAFF" (Admin) bezposrednio na ekranie startowym
-    oryginalnego tabletu @cTAB Advanced (IDD 1775154 -> Desktop Group IDC 4610).
-    Fizyczne przyciski F1-F6 pozostaja w 100% natywnymi funkcjami cTab!
+    Integruje kafelki aplikacji HRU ("HRUTAB", "HRULOG", opcjonalnie "HRUSTAFF" dla Admina/Zeusa
+    oraz dynamiczne aplikacje z HRU_Ctab_ExtraApps) na ekranie startowym @cTAB Advanced (IDD 1775154 -> IDC 4610).
+    Dynamiczny uklad siatki (auto-grid) gwarantuje zero pustych luk u zwyklych graczy!
 */
 
 disableSerialization;
@@ -18,103 +18,111 @@ if (!isNull _winBack) then {
     _winBack ctrlSetText "\hru_ctab\data\hrutab_desktop.jpg";
 };
 
-// 2. Dodanie kafelkow aplikacji "HRUTAB" (dla kazdego) oraz "HRUSTAFF" (dla Adminow/Zeusa) na pulpicie cTab (IDC 4610)
+// 2. Dynamiczne zbudowanie listy widocznych aplikacji (bez pustych przerw po HRUSTAFF!)
 private _deskGrp = _display displayCtrl 4610;
 if (!isNull _deskGrp && {isNull (_display displayCtrl 84790)}) then {
-    // --- Aplikacja 1: HRUTAB (Operator) ---
-    private _opBg = _display ctrlCreate ["RscText", 84789, _deskGrp];
-    _opBg ctrlSetPosition [0.095 * safezoneW, 0.022 * safezoneH, 0.056 * safezoneW, 0.086 * safezoneH];
-    _opBg ctrlSetBackgroundColor [0.08, 0.08, 0.08, 0.86];
-    _opBg ctrlCommit 0;
+    private _apps = [
+        [
+            "HRUTAB",
+            "OPERATOR",
+            "\hru_main\data\logo_hru_ca.paa",
+            [1, 1, 1, 1],
+            [0.05, 0.07, 0.08, 0.90],
+            "#b69971",
+            "HRUTAB — Panel Operatora (Sprzęt osobisty, Karta taktyczna, Rozmieszczenie)",
+            {}
+        ]
+    ];
 
-    private _opIcon = _display ctrlCreate ["RscPictureKeepAspect", 84791, _deskGrp];
-    _opIcon ctrlSetText "\hru_main\data\logo_hru_ca.paa";
-    _opIcon ctrlSetPosition [0.103 * safezoneW, 0.026 * safezoneH, 0.040 * safezoneW, 0.052 * safezoneH];
-    _opIcon ctrlCommit 0;
-
-    private _opLbl = _display ctrlCreate ["RscStructuredText", 84792, _deskGrp];
-    _opLbl ctrlSetPosition [0.095 * safezoneW, 0.081 * safezoneH, 0.056 * safezoneW, 0.024 * safezoneH];
-    _opLbl ctrlSetStructuredText parseText "<t align='center' size='0.72' font='PuristaSemiBold' color='#b69971'>HRUTAB</t>";
-    _opLbl ctrlCommit 0;
-
-    private _appBtn = _display ctrlCreate ["HRU_CtabAppHotspot", 84790, _deskGrp];
-    _appBtn ctrlSetPosition [0.095 * safezoneW, 0.022 * safezoneH, 0.056 * safezoneW, 0.086 * safezoneH];
-    _appBtn ctrlSetText "";
-    _appBtn ctrlSetTooltip "HRUTAB — Panel Operatora (Sprzęt, ORBAT, Rozmieszczenie)";
-    _appBtn ctrlAddEventHandler ["ButtonClick", {
-        missionNamespace setVariable ["HRU_Ctab_OpenedFromCtab", true];
-        missionNamespace setVariable ["HRU_Ctab_InitialPage", "OPERATOR"];
-        closeDialog 0;
-        [] spawn {
-            uiSleep 0.05;
-            createDialog "HRU_TabletDialog";
-        };
-    }];
-    _appBtn ctrlCommit 0;
-
-    // --- Aplikacja 2: HRUSTAFF (Panel Administracyjny — widoczny dla Admina / Hosta / Zeusa) ---
     if (call HRU_ctab_fnc_isAdminUser) then {
-        private _stBg = _display ctrlCreate ["RscText", 84793, _deskGrp];
-        _stBg ctrlSetPosition [0.095 * safezoneW, 0.122 * safezoneH, 0.056 * safezoneW, 0.086 * safezoneH];
-        _stBg ctrlSetBackgroundColor [0.16, 0.13, 0.09, 0.90];
-        _stBg ctrlCommit 0;
+        _apps pushBack [
+            "HRUSTAFF",
+            "ADMIN",
+            "\hru_main\data\logo_hru_ca.paa",
+            [0.714, 0.600, 0.443, 1],
+            [0.16, 0.13, 0.08, 0.92],
+            "#F2ECE1",
+            "HRUSTAFF — Panel Administracyjny (SafeStart, Zeus, GC, Leczenie, ENDEX)",
+            {}
+        ];
+    };
 
-        private _stIcon = _display ctrlCreate ["RscPictureKeepAspect", 84794, _deskGrp];
-        _stIcon ctrlSetText "\hru_main\data\logo_hru_ca.paa";
-        _stIcon ctrlSetPosition [0.103 * safezoneW, 0.126 * safezoneH, 0.040 * safezoneW, 0.052 * safezoneH];
-        _stIcon ctrlSetTextColor [0.714, 0.600, 0.443, 1];
-        _stIcon ctrlCommit 0;
+    _apps pushBack [
+        "HRULOG",
+        "LOGI",
+        "\a3\ui_f\data\IGUI\Cfg\simpleTasks\types\box_ca.paa",
+        [0.714, 0.600, 0.443, 1],
+        [0.06, 0.09, 0.07, 0.90],
+        "#b69971",
+        "HRULOG — Moduł Logistyki (Zlecenia zaopatrzenia, ETA, Checklista, Skrzynki)",
+        {}
+    ];
 
-        private _stLbl = _display ctrlCreate ["RscStructuredText", 84795, _deskGrp];
-        _stLbl ctrlSetPosition [0.095 * safezoneW, 0.181 * safezoneH, 0.056 * safezoneW, 0.024 * safezoneH];
-        _stLbl ctrlSetStructuredText parseText "<t align='center' size='0.70' font='PuristaSemiBold' color='#F2ECE1'>HRUSTAFF</t>";
-        _stLbl ctrlCommit 0;
+    // Dodatkowe kafelki rejestrowane przez mody rozszerzen (np. @HRU_Test_Core)
+    {
+        _apps pushBack _x;
+    } forEach (missionNamespace getVariable ["HRU_Ctab_ExtraApps", []]);
 
-        private _staffBtn = _display ctrlCreate ["HRU_CtabAppHotspot", 84796, _deskGrp];
-        _staffBtn ctrlSetPosition [0.095 * safezoneW, 0.122 * safezoneH, 0.056 * safezoneW, 0.086 * safezoneH];
-        _staffBtn ctrlSetText "";
-        _staffBtn ctrlSetTooltip "HRUSTAFF — Panel Administracyjny (SafeStart 10s, Zeus, GC 5s, Leczenie, ENDEX)";
-        _staffBtn ctrlAddEventHandler ["ButtonClick", {
+    private _tileW = 0.058 * safezoneW;
+    private _tileH = 0.088 * safezoneH;
+    private _baseX = 0.094 * safezoneW;
+    private _baseY = 0.022 * safezoneH;
+    private _stepX = 0.068 * safezoneW;
+    private _stepY = 0.098 * safezoneH;
+
+    {
+        _x params ["_label", "_pageId", "_iconPath", "_iconCol", "_bgCol", "_lblHex", "_tip", ["_customAction", {}]];
+        private _row = _forEachIndex mod 4;
+        private _col = floor (_forEachIndex / 4);
+        private _tx  = _baseX + (_col * _stepX);
+        private _ty  = _baseY + (_row * _stepY);
+        private _baseIdc = if (_forEachIndex == 0) then { 84790 } else { 84810 + (_forEachIndex * 5) };
+
+        private _bg = _display ctrlCreate ["RscText", _baseIdc + 1, _deskGrp];
+        _bg ctrlSetPosition [_tx, _ty, _tileW, _tileH];
+        _bg ctrlSetBackgroundColor _bgCol;
+        _bg ctrlCommit 0;
+
+        private _acc = _display ctrlCreate ["RscText", _baseIdc + 2, _deskGrp];
+        _acc ctrlSetPosition [_tx, _ty, _tileW, 0.003 * safezoneH];
+        _acc ctrlSetBackgroundColor [0.714, 0.600, 0.443, 0.92];
+        _acc ctrlCommit 0;
+
+        private _ico = _display ctrlCreate ["RscPictureKeepAspect", _baseIdc + 3, _deskGrp];
+        _ico ctrlSetText _iconPath;
+        _ico ctrlSetTextColor _iconCol;
+        _ico ctrlSetPosition [_tx + (0.010 * safezoneW), _ty + (0.008 * safezoneH), _tileW - (0.020 * safezoneW), 0.050 * safezoneH];
+        _ico ctrlCommit 0;
+
+        private _lbl = _display ctrlCreate ["RscStructuredText", _baseIdc + 4, _deskGrp];
+        _lbl ctrlSetPosition [_tx, _ty + (0.062 * safezoneH), _tileW, 0.024 * safezoneH];
+        _lbl ctrlSetStructuredText parseText format [
+            "<t align='center' size='0.70' font='PuristaSemiBold' color='%1'>%2</t>",
+            _lblHex, _label
+        ];
+        _lbl ctrlCommit 0;
+
+        private _btn = _display ctrlCreate ["HRU_CtabAppHotspot", _baseIdc, _deskGrp];
+        _btn ctrlSetPosition [_tx, _ty, _tileW, _tileH];
+        _btn ctrlSetText "";
+        _btn ctrlSetTooltip _tip;
+        _btn setVariable ["HRU_TargetPage", _pageId];
+        _btn setVariable ["HRU_CustomFn", _customAction];
+        _btn ctrlAddEventHandler ["ButtonClick", {
+            params ["_ctrl"];
+            private _fn = _ctrl getVariable ["HRU_CustomFn", {}];
+            private _pg = _ctrl getVariable ["HRU_TargetPage", "OPERATOR"];
+            if !(_fn isEqualTo {}) exitWith {
+                call _fn;
+            };
             missionNamespace setVariable ["HRU_Ctab_OpenedFromCtab", true];
-            missionNamespace setVariable ["HRU_Ctab_InitialPage", "ADMIN"];
+            missionNamespace setVariable ["HRU_Ctab_InitialPage", _pg];
             closeDialog 0;
             [] spawn {
                 uiSleep 0.05;
                 createDialog "HRU_TabletDialog";
             };
         }];
-        _staffBtn ctrlCommit 0;
-    };
-
-    // --- Aplikacja 3: HRULOG (Moduł Logistyki i Wsparcia — Zlecenia, Checklista, ETA, Skrzynki) ---
-    private _lgBg = _display ctrlCreate ["RscText", 84797, _deskGrp];
-    _lgBg ctrlSetPosition [0.095 * safezoneW, 0.222 * safezoneH, 0.056 * safezoneW, 0.086 * safezoneH];
-    _lgBg ctrlSetBackgroundColor [0.09, 0.11, 0.09, 0.88];
-    _lgBg ctrlCommit 0;
-
-    private _lgIcon = _display ctrlCreate ["RscPictureKeepAspect", 84798, _deskGrp];
-    _lgIcon ctrlSetText "\a3\ui_f\data\IGUI\Cfg\simpleTasks\types\box_ca.paa";
-    _lgIcon ctrlSetPosition [0.105 * safezoneW, 0.228 * safezoneH, 0.036 * safezoneW, 0.048 * safezoneH];
-    _lgIcon ctrlSetTextColor [0.714, 0.600, 0.443, 1];
-    _lgIcon ctrlCommit 0;
-
-    private _lgLbl = _display ctrlCreate ["RscStructuredText", 84799, _deskGrp];
-    _lgLbl ctrlSetPosition [0.095 * safezoneW, 0.281 * safezoneH, 0.056 * safezoneW, 0.024 * safezoneH];
-    _lgLbl ctrlSetStructuredText parseText "<t align='center' size='0.72' font='PuristaSemiBold' color='#b69971'>HRULOG</t>";
-    _lgLbl ctrlCommit 0;
-
-    private _logiBtn = _display ctrlCreate ["HRU_CtabAppHotspot", 84800, _deskGrp];
-    _logiBtn ctrlSetPosition [0.095 * safezoneW, 0.222 * safezoneH, 0.056 * safezoneW, 0.086 * safezoneH];
-    _logiBtn ctrlSetText "";
-    _logiBtn ctrlSetTooltip "HRULOG — Moduł Logistyki (Zlecenia zaopatrzenia, ETA, Checklista, Skrzynki)";
-    _logiBtn ctrlAddEventHandler ["ButtonClick", {
-        missionNamespace setVariable ["HRU_Ctab_OpenedFromCtab", true];
-        missionNamespace setVariable ["HRU_Ctab_InitialPage", "LOGI"];
-        closeDialog 0;
-        [] spawn {
-            uiSleep 0.05;
-            createDialog "HRU_TabletDialog";
-        };
-    }];
-    _logiBtn ctrlCommit 0;
+        _btn ctrlCommit 0;
+    } forEach _apps;
 };

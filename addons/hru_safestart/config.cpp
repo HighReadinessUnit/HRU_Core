@@ -56,8 +56,8 @@ class RscTitles {
     class HRU_CinematicIntroOverlay {
         idd = -1;
         fadein = 0.4;
-        fadeout = 1.2;
-        duration = 12;
+        fadeout = 1.8;
+        duration = 60;
         movingEnable = 0;
         onLoad = "uiNamespace setVariable ['HRU_IntroHudDisp', _this select 0];";
 

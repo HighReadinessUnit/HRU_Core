@@ -22,9 +22,9 @@ private _catAAR     = ["HRU Operations", "4. Nagrywanie Powtorek (AAR)"];
 [
     "HRU_staging_alwaysWithoutModule",
     "CHECKBOX",
-    ["Dzialaj wg pozycji gracza (bez modulu 3DEN)", "Jesli na mapie nie postawiono modulu HRU Staging, tworzy scene 3D + pojazd bezposrednio w miejscu ustawienia postaci w edytorze."],
+    ["Dzialaj wg pozycji gracza (bez modulu 3DEN)", "Jesli na mapie nie postawiono modulu HRU Staging, tworzy scene 3D bezposrednio w miejscu ustawienia postaci w edytorze (domyslnie wylaczone)."],
     _catStaging,
-    true,
+    false,
     1
 ] call CBA_fnc_addSetting;
 
@@ -40,9 +40,9 @@ private _catAAR     = ["HRU Operations", "4. Nagrywanie Powtorek (AAR)"];
 [
     "HRU_staging_defaultVehicle",
     "EDITBOX",
-    ["Domyslna klasa pojazdu druzyny", "Uzywana gdy modul lub preset nie definiuje innego pojazdu (puste = brak pojazdu w tle)."],
+    ["Domyslna klasa pojazdu druzyny", "Uzywana tylko gdy modul definiuje lub wymaga domyslnego pojazdu (puste = brak pojazdu i brak spawnu auta)."],
     _catStaging,
-    "B_MRAP_01_F",
+    "",
     1
 ] call CBA_fnc_addSetting;
 
@@ -175,6 +175,15 @@ private _catSafe = ["HRU Operations", "6. SafeStart i Intro Operacji"];
     1
 ] call CBA_fnc_addSetting;
 
+[
+    "HRU_safestart_introSpeedMult",
+    "SLIDER",
+    ["Tempo napisow maszynopisowych Intro (1.0 = spokojne czytanie)", "Reguluje czas pisania i wyswietlania informacji o misji i operatorze podczas Cinematic Intro (wyzsza wartosc = jeszcze wolniej i dluzej na ekranie)."],
+    _catSafe,
+    [0.5, 2.5, 1.0, 2],
+    1
+] call CBA_fnc_addSetting;
+
 private _catTab = ["HRU Operations", "7. Tablet HRUTAB i Panel Admina"];
 
 [
@@ -228,6 +237,15 @@ private _catQol = ["HRU Operations", "8. Systemy QoL, Respawn i Optymalizacja"];
     "HRU_qol_antiPeek3PP",
     "CHECKBOX",
     ["Anty-Peek 3PP w pojezdzie przy scianach i zabudowaniach", "Blokuje kamere 3. osoby kierowcy pojazdu w poblizu murow, budynkow i przeszkod (zapobiega zagladaniu za sciany)."],
+    _catQol,
+    true,
+    1
+] call CBA_fnc_addSetting;
+
+[
+    "HRU_qol_allowSoloVehicle",
+    "CHECKBOX",
+    ["Tryb Solo w pojazdach (Kierowca + Strzelec jednocześnie)", "Pozwala jednemu graczowi prowadzić pojazd (WASD) i jednocześnie obsługiwać wieżę/strzelca (jak przy przejęciu wozu w Zeusie)."],
     _catQol,
     true,
     1

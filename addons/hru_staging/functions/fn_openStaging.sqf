@@ -9,7 +9,7 @@
 params [
     ["_scenePos", [], [[]]],
     ["_sceneDir", 180, [0]],
-    ["_vehClass", "B_MRAP_01_F", [""]],
+    ["_vehClass", "", [""]],
     ["_deployPos", [], [[]]],
     ["_deployDir", 0, [0]],
     ["_moveInVeh", false, [false]],
@@ -17,6 +17,14 @@ params [
 ];
 
 if (!hasInterface) exitWith {};
+
+// Twarda blokada otwarcia Stagingu w trakcie misji (poza SafeStartem lub pierwszym wejsciem JIP z modulem)
+private _hasModule = (count ((missionNamespace getVariable ["HRU_Staging_Modules", []]) select {!isNull _x})) > 0;
+private _allowNoMod = missionNamespace getVariable ["HRU_staging_alwaysWithoutModule", false];
+if (!_hasModule && {!_allowNoMod}) exitWith {};
+if (!(missionNamespace getVariable ["HRU_SafeStart_Active", false]) && {player getVariable ["HRU_Staging_Deployed", false]} && {!(missionNamespace getVariable ["HRU_Staging_ReopeningArsenal", false])}) exitWith {
+    hintSilent "Ekran Spawna 3D jest niedostępny po zakończeniu fazy SafeStart.";
+};
 
 if (_scenePos isEqualTo []) then { _scenePos = getPosATL player; };
 if (_deployPos isEqualTo []) then { _deployPos = getPosATL player; };

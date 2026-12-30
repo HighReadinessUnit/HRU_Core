@@ -58,8 +58,24 @@ class RscDisplayMain: RscStandardDisplay {
             show = 0;
             colorBackground[] = {0, 0, 0, 0};
         };
+        // Wygaszenie natywnych kontrolek Logo / LogoApex (ktore Bohemia lub inne mody podmieniaja podczas wyprzedazy Steam)
         class Logo: RscActivePicture {
             idc = 1202;
+            show = 0;
+            text = "";
+            x = 0; y = 0; w = 0; h = 0;
+            color[] = {0, 0, 0, 0};
+            colorActive[] = {0, 0, 0, 0};
+        };
+        class LogoApex: Logo {
+            idc = 1203;
+            show = 0;
+            text = "";
+            x = 0; y = 0; w = 0; h = 0;
+        };
+        // Dedykowana, niepodmienialna kontrolka herbu High Readiness Unit (IDC 84905)
+        class HRU_BrandLogoCrest: RscActivePicture {
+            idc = 84905;
             text = "\hru_main\data\logo_hru_ca.paa";
             tooltip = "High Readiness Unit — Kliknij, aby otworzyć strukturę ORBAT grupy";
             color[] = {0.95, 0.95, 0.95, 1};
@@ -69,13 +85,6 @@ class RscDisplayMain: RscStandardDisplay {
             y = "safezoneY + 0.1 * (pixelH * pixelGrid * 2)";
             w = "5.6 * (pixelW * pixelGrid * 2)";
             h = "5.6 * (pixelH * pixelGrid * 2)";
-            onButtonClick = "playSound 'Click'; private _cfgRoot = configFile >> 'CfgORBAT' >> 'HRU_ORBAT' >> 'HRUSTAFF'; if (isClass _cfgRoot) then { [_cfgRoot, ctrlParent (_this select 0)] call BIS_fnc_ORBATOpen; };";
-        };
-        class LogoApex: Logo {
-            idc = 2005;
-            text = "\hru_main\data\logo_hru_ca.paa";
-            tooltip = "High Readiness Unit — Kliknij, aby otworzyć strukturę ORBAT grupy";
-            colorBackground[] = {0, 0, 0, 0};
             onButtonClick = "playSound 'Click'; private _cfgRoot = configFile >> 'CfgORBAT' >> 'HRU_ORBAT' >> 'HRUSTAFF'; if (isClass _cfgRoot) then { [_cfgRoot, ctrlParent (_this select 0)] call BIS_fnc_ORBATOpen; };";
         };
     };
