@@ -174,6 +174,7 @@ if (!hasInterface) exitWith {};
     if (call HRU_main_fnc_isMenuScene) exitWith {};
 
     // Akcje ACE3 dla Trybu Solo w pojezdzie (Kierowca + Strzelec jednoczesnie)
+    // WAŻNE: W ACE3 wewnątrz pojazdu menu Self-Interaction (Ctrl+Win) wczytuje akcje z klasy POJAZDU (LandVehicle/Air/Ship), nie z obiektu gracza!
     if (!isNil "ace_interact_menu_fnc_createAction") then {
         private _soloSelfAct = [
             "HRU_SoloVehicleToggle",
@@ -183,16 +184,18 @@ if (!hasInterface) exitWith {};
             {
                 (missionNamespace getVariable ["HRU_qol_allowSoloVehicle", true])
                 && {alive _player}
-                && {vehicle _player != _player}
+                && {alive _target}
+                && {vehicle _player == _target}
                 && {
-                    private _v = vehicle _player;
-                    private _d = driver _v;
-                    ((count (allTurrets [_v, false])) > 0)
+                    private _d = driver _target;
+                    ((count (allTurrets [_target, false])) > 0)
                     && {(isNull _d) || {_d == _player} || {!isPlayer _d}}
                 }
             }
         ] call ace_interact_menu_fnc_createAction;
-        [player, 1, ["ACE_SelfActions"], _soloSelfAct] call ace_interact_menu_fnc_addActionToObject;
+        ["LandVehicle", 1, ["ACE_SelfActions"], _soloSelfAct, true] call ace_interact_menu_fnc_addActionToClass;
+        ["Air", 1, ["ACE_SelfActions"], _soloSelfAct, true] call ace_interact_menu_fnc_addActionToClass;
+        ["Ship", 1, ["ACE_SelfActions"], _soloSelfAct, true] call ace_interact_menu_fnc_addActionToClass;
 
         // Pozwala innemu zywemu graczowi zwolnic fotel kierowcy, gdy woz jest w Trybie Solo
         private _releaseSoloAct = [

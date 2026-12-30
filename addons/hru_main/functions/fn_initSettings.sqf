@@ -308,3 +308,23 @@ private _catQol = ["HRU Operations", "8. Systemy QoL, Respawn i Optymalizacja"];
     ],
     0
 ] call CBA_fnc_addSetting;
+
+private _catZeus = ["HRU Operations", "9. Multi-Zeus Tracker"];
+
+[
+    "HRU_zeus_tracker_enabled",
+    "CHECKBOX",
+    ["Pokazuj innych Zeusów w kamerze 3D i na mapie", "Gdy na serwerze pracuje kilku Zeusów, widzisz pozycję ich kamer oraz kierunek patrzenia (niewidoczne dla zwykłych graczy)."],
+    _catZeus,
+    true,
+    0
+] call CBA_fnc_addSetting;
+
+[
+    "HRU_zeus_tracker_showCone",
+    "CHECKBOX",
+    ["Rysuj stożek / linię kierunku patrzenia innych Zeusów", "Pokazuje w 3D oraz na mapie Zeusa, w który sektor i na co dokładnie patrzy drugi Zeus."],
+    _catZeus,
+    true,
+    0
+] call CBA_fnc_addSetting;

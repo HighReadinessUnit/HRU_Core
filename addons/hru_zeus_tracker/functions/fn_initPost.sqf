@@ -9,27 +9,7 @@
 
 if (is3DEN || {!hasInterface}) exitWith {};
 
-// Ustawienia klienta w CBA Addon Options
-if (!isNil "CBA_fnc_addSetting") then {
-    private _cat = ["HRU Operations", "9. Multi-Zeus Tracker"];
-    [
-        "HRU_zeus_tracker_enabled",
-        "CHECKBOX",
-        ["Pokazuj innych Zeusów w kamerze 3D i na mapie", "Gdy na serwerze pracuje kilku Zeusów, widzisz pozycję ich kamer oraz kierunek patrzenia (niewidoczne dla zwykłych graczy)."],
-        _cat,
-        true,
-        0
-    ] call CBA_fnc_addSetting;
-
-    [
-        "HRU_zeus_tracker_showCone",
-        "CHECKBOX",
-        ["Rysuj stożek / linię kierunku patrzenia innych Zeusów", "Pokazuje w 3D oraz na mapie Zeusa, w który sektor i na co dokładnie patrzy drugi Zeus."],
-        _cat,
-        true,
-        0
-    ] call CBA_fnc_addSetting;
-};
+// Ustawienia CBA (HRU_zeus_tracker_enabled, HRU_zeus_tracker_showCone) sa rejestrowane w PreInit (hru_main -> fn_initSettings.sqf)
 
 // Palette kolorow dla kolejnych Zeusow (zeby latwo odroznic np. 2-3 Game Masterow naraz!)
 private _zeusPalette = [
